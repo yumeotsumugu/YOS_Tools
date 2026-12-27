@@ -10,6 +10,8 @@
 - 各ツールは `ツール名/index.html` の単体でも動作する。
 - 公開先は GitHub Pages（`https://<user>.github.io/YOS_Tools/`）。公開するのは `site/` の中身だけで、
   `main` に入ると GitHub Actions（`.github/workflows/check.yml`）が検査し、成功したら公開する。
+- トップページのダウンロード用 ZIP（`site/YOS_Tools.zip`）は公開時に `scripts/build-zip.mjs` が作る。コミットしない。
+  `site/` に利用者に不要なファイルを置いたら、スクリプトの `EXCLUDE` に追加する。
 - 以下、`assets/` や `ツール名/` などのパスは、特に断りがなければ `site/` からの相対で書く。
 
 ## やり取りのルール（重要）
@@ -47,6 +49,7 @@ YOS_Tools/
 │   └── ImageConverter/        画像形式変換・PDF↔画像変換
 ├── AGENTS.md              Claude Code 以外の AI 向けの入口（詳細は CLAUDE.md）
 ├── scripts/check.mjs      構文・リンク切れ・秘密情報の検査
+├── scripts/build-zip.mjs  ダウンロード用 ZIP の生成（公開時に自動実行）
 ├── package.json           開発用コマンドと Prettier（公開物では使わない）
 ├── .claude/               Claude Code の共有設定・hook・/save スキル
 └── .github/workflows/     push・PR 時の自動検査と、main の公開

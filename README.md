@@ -31,8 +31,8 @@ YOS_Tools/
 
 公開版は <https://yumeotsumugu.github.io/YOS_Tools/> で使えます。
 Web 上でファイルを扱うのが気になる場合は、
-[ZIP をダウンロード](https://github.com/yumeotsumugu/YOS_Tools/archive/refs/heads/main.zip)
-して展開し、`site/index.html` をブラウザで開けば完全ローカルで使えます（または簡易サーバー経由）。
+[ZIP をダウンロード](https://yumeotsumugu.github.io/YOS_Tools/YOS_Tools.zip)
+して展開し、`YOS_Tools/index.html` をブラウザで開けば完全ローカルで使えます（または簡易サーバー経由）。
 カードから各ツールへ移動します。
 
 ```sh
@@ -49,6 +49,9 @@ GitHub Pages で URL から `index.html` を隠す整形は `assets/theme.js` �
 
 公開するのは `site/` の中身だけ。`main` に入ると GitHub Actions が検査し、成功したら GitHub Pages へ公開する
 （[`check.yml`](.github/workflows/check.yml)）。以下のパスは `site/` からの相対で書く。
+
+ダウンロード用の `YOS_Tools.zip` も、公開時に `scripts/build-zip.mjs` が自動で作る（リポジトリには入れない）。
+開発用ファイルなど、利用に不要なものは含めない。手元で作るときは `npm run build:zip`（コミット済みの内容が対象）。
 
 ## デザインの統一
 

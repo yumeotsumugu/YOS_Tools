@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "check": "node scripts/check.mjs",
+    "build:zip": "node scripts/build-zip.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
