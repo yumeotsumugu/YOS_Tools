@@ -36,7 +36,7 @@ for (const file of files) {
 
   for (const m of text.matchAll(INLINE)) checkSyntax(m[1], file);
   const refs = [...text.replace(INLINE, '').matchAll(/\b(?:src|href)="([^"#?]+)/g)].map((m) => m[1]);
-  if (file === 'index.html') refs.push(...[...text.matchAll(/\bpath: '([^']+)'/g)].map((m) => m[1]));
+  if (file === 'site/index.html') refs.push(...[...text.matchAll(/\bpath: '([^']+)'/g)].map((m) => m[1]));
   for (const ref of refs) {
     if (/^(https?:|data:|mailto:)/.test(ref)) continue;
     if (!existsSync(path.join(path.dirname(file), ref))) errors.push(`リンク切れ: ${file} → ${ref}`);
