@@ -5,7 +5,7 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const { downloadBlob, degToRad, clamp } = IM;
   const { getObjectCenter } = IM;
@@ -18,19 +18,19 @@ window.IM = window.IM || {};
    */
   async function exportToPNG(canvasManager, options = {}) {
     const scale = options.scale || 1;
-    const filename = options.filename || "imagemaker_output.png";
+    const filename = options.filename || 'imagemaker_output.png';
 
     const canvas = renderObjectsToCanvas(
       canvasManager.objects,
       canvasManager.background,
       canvasManager.width,
       canvasManager.height,
-      scale
+      scale,
     );
 
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) {
-      throw new Error("PNGの生成に失敗しました");
+      throw new Error('PNGの生成に失敗しました');
     }
     downloadBlob(blob, filename);
   }
@@ -46,15 +46,15 @@ window.IM = window.IM || {};
    * @returns {HTMLCanvasElement}
    */
   function renderObjectsToCanvas(objects, background, width, height, scale = 1) {
-    const canvas = document.createElement("canvas");
+    const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = height * scale;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
 
     // 背景(透明の場合は何も塗らない = 真の透過)
-    if (background && background.type === "color") {
-      ctx.fillStyle = background.color || "#ffffff";
+    if (background && background.type === 'color') {
+      ctx.fillStyle = background.color || '#ffffff';
       ctx.fillRect(0, 0, width, height);
     }
 
@@ -81,20 +81,20 @@ window.IM = window.IM || {};
     }
 
     switch (obj.type) {
-      case "image":
+      case 'image':
         if (obj.imageElement) {
           ctx.filter = buildFilterString(obj.filters);
           ctx.drawImage(obj.imageElement, 0, 0, obj.width, obj.height);
-          ctx.filter = "none";
+          ctx.filter = 'none';
         }
         break;
-      case "shape":
+      case 'shape':
         IM.renderShape(ctx, obj);
         break;
-      case "table":
+      case 'table':
         IM.renderTable(ctx, obj);
         break;
-      case "rectangle": {
+      case 'rectangle': {
         const baseAlpha = ctx.globalAlpha;
         const r = clamp(obj.cornerRadius || 0, 0, Math.min(obj.width, obj.height) / 2);
         ctx.beginPath();
@@ -109,13 +109,13 @@ window.IM = window.IM || {};
         if (obj.strokeWidth > 0) {
           ctx.globalAlpha = baseAlpha * (obj.strokeOpacity ?? 1);
           ctx.lineWidth = obj.strokeWidth;
-          ctx.strokeStyle = obj.stroke || "#000000";
+          ctx.strokeStyle = obj.stroke || '#000000';
           ctx.stroke();
         }
         ctx.globalAlpha = baseAlpha;
         break;
       }
-      case "circle": {
+      case 'circle': {
         const baseAlpha = ctx.globalAlpha;
         ctx.beginPath();
         ctx.ellipse(obj.width / 2, obj.height / 2, obj.width / 2, obj.height / 2, 0, 0, Math.PI * 2);
@@ -125,25 +125,25 @@ window.IM = window.IM || {};
         if (obj.strokeWidth > 0) {
           ctx.globalAlpha = baseAlpha * (obj.strokeOpacity ?? 1);
           ctx.lineWidth = obj.strokeWidth;
-          ctx.strokeStyle = obj.stroke || "#000000";
+          ctx.strokeStyle = obj.stroke || '#000000';
           ctx.stroke();
         }
         ctx.globalAlpha = baseAlpha;
         break;
       }
-      case "text": {
-        const weight = obj.bold ? "bold" : "normal";
-        const style = obj.italic ? "italic" : "normal";
+      case 'text': {
+        const weight = obj.bold ? 'bold' : 'normal';
+        const style = obj.italic ? 'italic' : 'normal';
         ctx.font = `${style} ${weight} ${obj.fontSize}px ${obj.fontFamily}`;
-        ctx.fillStyle = obj.color || "#1a1a1a";
-        ctx.textBaseline = "top";
-        ctx.textAlign = obj.align || "left";
+        ctx.fillStyle = obj.color || '#1a1a1a';
+        ctx.textBaseline = 'top';
+        ctx.textAlign = obj.align || 'left';
         let drawX = 0;
-        if (obj.align === "center") drawX = obj.width / 2;
-        if (obj.align === "right") drawX = obj.width;
+        if (obj.align === 'center') drawX = obj.width / 2;
+        if (obj.align === 'right') drawX = obj.width;
 
         if (obj.shadowEnabled) {
-          ctx.shadowColor = obj.shadowColor || "#000000";
+          ctx.shadowColor = obj.shadowColor || '#000000';
           ctx.shadowOffsetX = obj.shadowOffsetX || 0;
           ctx.shadowOffsetY = obj.shadowOffsetY || 0;
           ctx.shadowBlur = obj.shadowBlur || 0;
@@ -151,7 +151,7 @@ window.IM = window.IM || {};
 
         const lines =
           obj.wrapText === false
-            ? String(obj.text).split("\n")
+            ? String(obj.text).split('\n')
             : wrapTextLines(ctx, obj.text, Math.max(10, obj.width - 8));
         const lineHeight = obj.fontSize * 1.3;
         const startY = verticalAlignOffset(obj, lines.length, lineHeight);
@@ -159,7 +159,7 @@ window.IM = window.IM || {};
           const ly = startY + i * lineHeight;
           if (obj.outlineWidth > 0) {
             ctx.lineWidth = obj.outlineWidth;
-            ctx.strokeStyle = obj.outlineColor || "#000000";
+            ctx.strokeStyle = obj.outlineColor || '#000000';
             ctx.strokeText(line, drawX, ly);
           }
           ctx.fillText(line, drawX, ly);

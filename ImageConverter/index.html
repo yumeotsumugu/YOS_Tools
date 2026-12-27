@@ -201,6 +201,7 @@
     </div>
 
     <span class="privacy">◇ <span><b>端末内処理</b> ／ ファイルは外部に送信されません</span></span>
+    <p class="yt-legal"><a href="../index.html#terms">利用規約</a> ／ <a href="../index.html#changelog">更新履歴</a></p>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -866,7 +867,8 @@
       if (!window.pdfjsLib) { toast('PDFライブラリを読み込めませんでした: ' + file.name, true); return; }
       try {
         var buf = await readArrayBuffer(file);
-        var docPromise = pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        // isEvalSupported: false は細工された PDF によるコード実行（CVE-2024-4367）への対策
+        var docPromise = pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
         var pdfId = 'pdf_' + (++state.seq);
         pdfDocs.set(pdfId, docPromise);
         var doc = await docPromise;

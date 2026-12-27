@@ -9,12 +9,12 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const { clamp, degToRad } = IM;
 
   // 塗り+輪郭線で描く図形(閉じた多角形・曲線)。線・矢印系はここに含めない。
-  const STROKE_ONLY_KINDS = new Set(["line", "lineArrow", "arrowElbow", "arrowUturn", "freehand"]);
+  const STROKE_ONLY_KINDS = new Set(['line', 'lineArrow', 'arrowElbow', 'arrowUturn', 'freehand']);
 
   /** type:"shape" オブジェクトを描画する。fill/stroke系かline系かで処理を振り分ける。 */
   function renderShape(ctx, obj) {
@@ -32,7 +32,7 @@ window.IM = window.IM || {};
     if (obj.strokeWidth > 0) {
       ctx.globalAlpha = baseAlpha * (obj.strokeOpacity ?? 1);
       ctx.lineWidth = obj.strokeWidth;
-      ctx.strokeStyle = obj.stroke || "#000000";
+      ctx.strokeStyle = obj.stroke || '#000000';
       ctx.stroke();
     }
     ctx.globalAlpha = baseAlpha;
@@ -44,43 +44,43 @@ window.IM = window.IM || {};
 
   function buildShapePath(ctx, obj, w, h) {
     switch (obj.shapeKind) {
-      case "arrow":
+      case 'arrow':
         buildArrowPath(ctx, obj, w, h);
         break;
-      case "speechRect":
+      case 'speechRect':
         buildSpeechRectPath(ctx, obj, w, h, 0);
         break;
-      case "speechRoundRect":
+      case 'speechRoundRect':
         buildSpeechRectPath(ctx, obj, w, h, obj.cornerRadius || 16);
         break;
-      case "speechOval":
+      case 'speechOval':
         buildSpeechOvalPath(ctx, obj, w, h);
         break;
-      case "star":
+      case 'star':
         buildStarPath(ctx, obj, w, h);
         break;
-      case "polygon":
+      case 'polygon':
         buildPolygonPath(ctx, obj, w, h);
         break;
-      case "sticky":
+      case 'sticky':
         buildStickyPath(ctx, obj, w, h);
         break;
-      case "triangleRight":
+      case 'triangleRight':
         buildTriangleRightPath(ctx, obj, w, h);
         break;
-      case "trapezoid":
+      case 'trapezoid':
         buildTrapezoidPath(ctx, obj, w, h);
         break;
-      case "partialCircle":
+      case 'partialCircle':
         buildPartialCirclePath(ctx, obj, w, h);
         break;
-      case "heart":
+      case 'heart':
         buildHeartPath(ctx, w, h);
         break;
-      case "cloud":
+      case 'cloud':
         buildCloudPath(ctx, w, h);
         break;
-      case "cross":
+      case 'cross':
         buildCrossPath(ctx, obj, w, h);
         break;
       default:
@@ -209,9 +209,9 @@ window.IM = window.IM || {};
   /** 付箋(右下折り/左下折り、角の丸みを指定可能) */
   function buildStickyPath(ctx, obj, w, h) {
     const fold = clamp(obj.foldSize ?? 24, 8, Math.min(w, h) * 0.6);
-    const corner = obj.foldCorner === "bottomLeft" ? "bottomLeft" : "bottomRight";
+    const corner = obj.foldCorner === 'bottomLeft' ? 'bottomLeft' : 'bottomRight';
     const pts =
-      corner === "bottomRight"
+      corner === 'bottomRight'
         ? [
             { x: 0, y: 0 },
             { x: w, y: 0 },
@@ -364,27 +364,27 @@ window.IM = window.IM || {};
     const w = obj.width;
     const h = obj.height;
     const strokeWidth = Math.max(1, obj.strokeWidth || 4);
-    const color = obj.fill || "#000000"; // 線系は「塗り色」をそのまま線の色として使う
+    const color = obj.fill || '#000000'; // 線系は「塗り色」をそのまま線の色として使う
 
     ctx.save();
     ctx.lineWidth = strokeWidth;
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.setLineDash(obj.dashed ? [strokeWidth * 2.5, strokeWidth * 1.8] : []);
 
     const arrowSize = Math.max(8, strokeWidth * 2.6);
 
     switch (obj.shapeKind) {
-      case "line": {
+      case 'line': {
         ctx.beginPath();
         ctx.moveTo(0, h / 2);
         ctx.lineTo(w, h / 2);
         ctx.stroke();
         break;
       }
-      case "lineArrow": {
+      case 'lineArrow': {
         ctx.beginPath();
         ctx.moveTo(0, h / 2);
         ctx.lineTo(w, h / 2);
@@ -393,7 +393,7 @@ window.IM = window.IM || {};
         if (obj.arrowStart) drawArrowHead(ctx, { x: w, y: h / 2 }, { x: 0, y: h / 2 }, arrowSize);
         break;
       }
-      case "arrowElbow": {
+      case 'arrowElbow': {
         const p0 = { x: w * 0.25, y: 0 };
         const p1 = { x: w * 0.25, y: h * 0.8 };
         const p2 = { x: w * 0.92, y: h * 0.8 };
@@ -405,7 +405,7 @@ window.IM = window.IM || {};
         drawArrowHead(ctx, p1, p2, arrowSize);
         break;
       }
-      case "arrowUturn": {
+      case 'arrowUturn': {
         const centerX = w / 2;
         const radius = w * 0.3;
         const topY = h * 0.3;
@@ -419,7 +419,7 @@ window.IM = window.IM || {};
         drawArrowHead(ctx, { x: centerX + radius, y: topY }, { x: centerX + radius, y: endY }, arrowSize);
         break;
       }
-      case "freehand": {
+      case 'freehand': {
         const pts = obj.points || [];
         if (pts.length < 2) break;
         ctx.beginPath();
@@ -476,14 +476,14 @@ window.IM = window.IM || {};
       for (let c = 0; c < cols; c++) {
         const style = styleFor(r, c);
         if (obj.transparentBg && !style.bg) continue;
-        ctx.fillStyle = style.bg || (isHeader ? obj.headerBgColor : obj.cellBgColor) || "#ffffff";
+        ctx.fillStyle = style.bg || (isHeader ? obj.headerBgColor : obj.cellBgColor) || '#ffffff';
         ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
       }
     }
 
     // 罫線
     if (obj.borderWidth > 0) {
-      ctx.strokeStyle = obj.borderColor || "#000000";
+      ctx.strokeStyle = obj.borderColor || '#000000';
       ctx.lineWidth = obj.borderWidth;
       for (let r = 0; r <= rows; r++) {
         ctx.beginPath();
@@ -500,23 +500,23 @@ window.IM = window.IM || {};
     }
 
     // セル文字(はみ出す場合はmaxWidth指定で自動的に少し縮めて収める簡易対応)
-    ctx.textBaseline = "middle";
-    ctx.font = `${obj.fontSize}px ${obj.fontFamily || "sans-serif"}`;
+    ctx.textBaseline = 'middle';
+    ctx.font = `${obj.fontSize}px ${obj.fontFamily || 'sans-serif'}`;
     const maxTextWidth = Math.max(4, cellW - 10);
     const padding = 6;
     for (let r = 0; r < rows; r++) {
       const isHeader = obj.headerRow && r === 0;
       for (let c = 0; c < cols; c++) {
-        const text = (obj.cellTexts[r] && obj.cellTexts[r][c]) || "";
+        const text = (obj.cellTexts[r] && obj.cellTexts[r][c]) || '';
         if (!text) continue;
         const style = styleFor(r, c);
-        const align = style.align || obj.cellAlign || "center";
+        const align = style.align || obj.cellAlign || 'center';
         ctx.textAlign = align;
-        ctx.fillStyle = style.color || (isHeader ? obj.headerTextColor : obj.cellTextColor) || "#1a1a1a";
+        ctx.fillStyle = style.color || (isHeader ? obj.headerTextColor : obj.cellTextColor) || '#1a1a1a';
 
         let cx;
-        if (align === "left") cx = c * cellW + padding;
-        else if (align === "right") cx = (c + 1) * cellW - padding;
+        if (align === 'left') cx = c * cellW + padding;
+        else if (align === 'right') cx = (c + 1) * cellW - padding;
         else cx = c * cellW + cellW / 2;
         const cy = r * cellH + cellH / 2;
         ctx.fillText(text, cx, cy, maxTextWidth);
