@@ -15,7 +15,7 @@ disable-model-invocation: true
    **何もステージせずに止めて**、ファイル名と理由を報告する。秘密の値そのものは表示しない。
 3. `npm run check` と `npm run format:check` を実行する。
    失敗したら**コミットせずに**内容を報告する。勝手に直さない。
-4. 利用者に見える変更なのに `CHANGELOG.md` と `index.html#changelog` が未更新なら、
+4. 利用者に見える変更なのに `CHANGELOG.md` と `site/index.html#changelog` が未更新なら、
    止めて追記するか確認する。
 5. `git fetch` し、現在のブランチを確認する。`main` にいる場合や、このブランチの PR が
    マージ済みの場合は、内容に合う英小文字の名前（例: `add-qr-logo`）で

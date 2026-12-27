@@ -9,21 +9,22 @@
 
 ```text
 YOS_Tools/
-├── index.html             トップページ（ツール一覧・作者プロフィール・利用規約・更新履歴）
+├── site/                  公開するものはすべてここ（この中身がサイトのルートになる）
+│   ├── index.html             トップページ（ツール一覧・作者プロフィール・利用規約・更新履歴）
+│   ├── assets/                共通CSS・共通テーマスクリプト・共通アイコン
+│   ├── PDF_Craft/             PDF加工・画像↔PDF変換ツール（単体でも動作）
+│   ├── ColorPaletteMaster/    カラーパレット作成ツール（単体でも動作）
+│   ├── ImageMaker/            画像メーカー（単体でも動作）
+│   ├── QR_Generator/          QRコード生成ツール（単体でも動作）
+│   ├── QR_Scan/               QRコード読み取りツール（単体でも動作）
+│   ├── Barcode_Generator/     1次元バーコード生成ツール（単体でも動作）
+│   ├── Barcode_Scan/          バーコード読み取りツール（単体でも動作）
+│   ├── Calc/                  関数電卓（単体でも動作）
+│   ├── Wareki/                和暦西暦 早見表・変換（単体でも動作）
+│   ├── TextCleaner/           テキスト整形ツール（単体でも動作）
+│   └── ImageConverter/        画像形式変換・PDF↔画像変換ツール（単体でも動作）
 ├── CLAUDE.md              開発ガイド（制作ルール）
-├── CHANGELOG.md           変更履歴（YOS Tools 全体で一元管理）
-├── assets/                共通CSS・共通テーマスクリプト・共通アイコン
-├── PDF_Craft/             PDF加工・画像↔PDF変換ツール（単体でも動作）
-├── ColorPaletteMaster/    カラーパレット作成ツール（単体でも動作）
-├── ImageMaker/            画像メーカー（単体でも動作）
-├── QR_Generator/          QRコード生成ツール（単体でも動作）
-├── QR_Scan/               QRコード読み取りツール（単体でも動作）
-├── Barcode_Generator/     1次元バーコード生成ツール（単体でも動作）
-├── Barcode_Scan/          バーコード読み取りツール（単体でも動作）
-├── Calc/                  関数電卓（単体でも動作）
-├── Wareki/                和暦西暦 早見表・変換（単体でも動作）
-├── TextCleaner/           テキスト整形ツール（単体でも動作）
-└── ImageConverter/        画像形式変換・PDF↔画像変換ツール（単体でも動作）
+└── CHANGELOG.md           変更履歴（YOS Tools 全体で一元管理）
 ```
 
 ## 使い方
@@ -31,18 +32,23 @@ YOS_Tools/
 公開版は <https://yumeotsumugu.github.io/YOS_Tools/> で使えます。
 Web 上でファイルを扱うのが気になる場合は、
 [ZIP をダウンロード](https://github.com/yumeotsumugu/YOS_Tools/archive/refs/heads/main.zip)
-して展開し、`index.html` をブラウザで開けば完全ローカルで使えます（または簡易サーバー経由）。
+して展開し、`site/index.html` をブラウザで開けば完全ローカルで使えます（または簡易サーバー経由）。
 カードから各ツールへ移動します。
 
 ```sh
 # 簡易サーバーの例
-python -m http.server 8000
+python -m http.server 8000 --directory site
 # → http://localhost:8000/
 ```
 
 ページ内リンクはすべて `index.html` 付き（完全ローカルの `file://` でも動くように）。
 GitHub Pages で URL から `index.html` を隠す整形は `assets/theme.js` が全ページで行う
 （`http(s)` で `/index.html` 付きに来たら、アドレスバーをディレクトリ表記に整える）。
+
+## 公開
+
+公開するのは `site/` の中身だけ。`main` に入ると GitHub Actions が検査し、成功したら GitHub Pages へ公開する
+（[`check.yml`](.github/workflows/check.yml)）。以下のパスは `site/` からの相対で書く。
 
 ## デザインの統一
 
@@ -58,11 +64,11 @@ GitHub Pages で URL から `index.html` を隠す整形は `assets/theme.js` �
 
 ## ツールを追加する
 
-1. `YOS_Tools/` 直下にツール用フォルダを作り、`index.html` を置く
+1. `site/` 直下にツール用フォルダを作り、`index.html` を置く
 2. `index.html` の `<head>` で `../assets/common.css` と `../assets/theme.js` を読み込み、
    ヘッダーに共通の `img.yt-mark`（`../assets/icon.png`）・`.yt-back` リンク（`href="../index.html"`）・
    `<button data-yos-theme-toggle></button>` を置く
-3. `YOS_Tools/index.html` の `tools` 配列に1件追加する
+3. `site/index.html` の `tools` 配列に1件追加する
 
 ```js
 {
@@ -87,4 +93,5 @@ YOS Tools は夢生ツムグの個人制作物です。ソースコード・デ�
   各権利者の利用条件に従います。本リポジトリはそれらの抽出・転載・再配布を許可しません。
 - 個人制作のツールであり、現状のまま（AS IS）提供されます。利用は自己責任でお願いします。
 
+同梱ライブラリの一覧は [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) にあります。
 詳細はトップページの「利用規約・ライセンス」を参照してください。
