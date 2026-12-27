@@ -90,7 +90,9 @@ async function loadFiles(fileList) {
     try {
       const buffer = await file.arrayBuffer()
       const bytes = new Uint8Array(buffer)
-      const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise // slice: worker への転送で元配列が detach されるのを防ぐ
+      // slice: worker への転送で元配列が detach されるのを防ぐ
+      // isEvalSupported: false は細工された PDF によるコード実行（CVE-2024-4367）への対策
+      const pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise
       const sourceId = `${file.name}#${uuid()}`
       state.files.set(sourceId, { name: file.name, size: file.size, bytes, kind: 'pdf' })
       for (let n = 1; n <= pdf.numPages; n += 1) {
@@ -642,7 +644,7 @@ const pdfjsDocCache = new Map()
 async function getPdfjsDoc(sourceId) {
   if (!pdfjsDocCache.has(sourceId)) {
     const src = state.files.get(sourceId)
-    pdfjsDocCache.set(sourceId, pdfjsLib.getDocument({ data: src.bytes.slice() }).promise)
+    pdfjsDocCache.set(sourceId, pdfjsLib.getDocument({ data: src.bytes.slice(), isEvalSupported: false }).promise)
   }
   return pdfjsDocCache.get(sourceId)
 }

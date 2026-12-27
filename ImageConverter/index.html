@@ -866,7 +866,8 @@
       if (!window.pdfjsLib) { toast('PDFライブラリを読み込めませんでした: ' + file.name, true); return; }
       try {
         var buf = await readArrayBuffer(file);
-        var docPromise = pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        // isEvalSupported: false は細工された PDF によるコード実行（CVE-2024-4367）への対策
+        var docPromise = pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
         var pdfId = 'pdf_' + (++state.seq);
         pdfDocs.set(pdfId, docPromise);
         var doc = await docPromise;
