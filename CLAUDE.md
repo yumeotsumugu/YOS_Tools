@@ -56,7 +56,7 @@ YOS_Tools/
   `--faint` `--soft` `--ok` `--ng` `--warn` `--star`）、タイポグラフィ（`--font-body`
   = Zen Kaku Gothic New / `--font-head` = DM Sans）、形・影（`--radius` `--shadow-card`
   ほか）、共通パーツ（`.yt-mark` `.yt-back` `.yt-btn` `.yt-card` `.yt-eyebrow`
-  `.yt-field` `.yt-privacy` `.yt-toast` `.yt-theme-toggle`）を定義。
+  `.yt-field` `.yt-privacy` `.yt-legal` `.yt-toast` `.yt-theme-toggle`）を定義。
 - 各ツールの `index.html` は `<head>` の先頭で
   `<link rel="stylesheet" href="../assets/common.css">`（トップは `assets/common.css`）を読む。
 - **固有スタイルだけ**を各ツール側（インライン `<style>` か `ツール名/css/style.css`）に持つ。
@@ -107,6 +107,7 @@ YOS_Tools/
 3. ヘッダーに共通の `img.yt-mark`（`../assets/icon.png`）、
    `.yt-back`（`href="../index.html"`）、`<button data-yos-theme-toggle></button>` を置く。
 4. ダークモード対応・「端末内処理」明記・トークンでの配色を守る。
+   利用規約・更新履歴へのリンク（`.yt-legal`）も置く。
 5. トップページ `index.html` の `tools` 配列に1件追加する
    （`name` / `icon` / `status`（`'live'` or `'soon'`）/ `path` / `desc` / `tags`）。
 6. `README.md` の構成ツリーに1行追加する。

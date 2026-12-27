@@ -319,6 +319,23 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
+/* ---- 利用規約・更新履歴へのリンク ---- */
+.yt-legal {
+  margin: 10px 0 0;
+  color: var(--faint);
+  font-size: 11px;
+}
+.yt-legal a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+.yt-legal a:hover {
+  color: var(--blue);
+}
+.yt-legal--center {
+  text-align: center;
+}
+
 /* ---- トースト ---- */
 .yt-toast {
   position: fixed;
