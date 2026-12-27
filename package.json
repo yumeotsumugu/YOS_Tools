@@ -1,0 +1,12 @@
+{
+  "name": "yos-tools-dev",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
