@@ -35,6 +35,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
+      - run: node scripts/build-zip.mjs # ダウンロード用 ZIP を site/ に作る
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

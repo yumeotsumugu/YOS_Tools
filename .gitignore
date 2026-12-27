@@ -11,6 +11,9 @@ desktop.ini
 # logs
 *.log
 
+# 公開時に自動生成するダウンロード用 ZIP
+site/YOS_Tools.zip
+
 # 秘密情報
 .env
 .env.*
