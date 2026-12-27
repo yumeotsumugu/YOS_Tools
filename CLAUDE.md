@@ -31,11 +31,21 @@ YOS_Tools/
 │   ├── theme.js           全ツール共通のテーマ設定（システム/ライト/ダーク）
 │   ├── icon.png           共通ブランドアイコン（おとり様 @ai_romoti 作）
 │   └── icon-32.png        favicon 用
-├── PDF_Craft/             PDF加工
+├── scripts/check.mjs      構文・リンク切れ・秘密情報の検査
+├── package.json           開発用コマンドと Prettier（公開物では使わない）
+├── .claude/               Claude Code の共有設定・hook・/save スキル
+├── .github/workflows/     push・PR 時の自動検査
+├── PDF_Craft/             PDF加工・画像↔PDF変換
 ├── ColorPaletteMaster/    カラーパレット作成
 ├── ImageMaker/            画像メーカー（TRPG・ココフォリア素材向け）
 ├── QR_Generator/          QRコード生成
-└── TextCleaner/           テキスト整形
+├── QR_Scan/               QRコード読み取り
+├── Barcode_Generator/     1次元バーコード生成
+├── Barcode_Scan/          バーコード読み取り
+├── Calc/                  関数電卓
+├── Wareki/                和暦西暦 早見表・変換
+├── TextCleaner/           テキスト整形
+└── ImageConverter/        画像形式変換・PDF↔画像変換
 ```
 
 ## 共通化のルール
@@ -105,6 +115,10 @@ YOS_Tools/
 
 - 素の HTML / CSS / JavaScript のみ。外部 CDN・ビルドツール・フレームワークは使わない。
   ライブラリが必要なら `ツール名/lib/` に同梱する（例: PDF_Craft, QR_Generator）。
+  - 例外は2つ。開発用の Prettier（公開物には含めない）と、ImageMaker の Google Fonts。
+- CSS / JS / JSON は Prettier で整形する。HTML は整形対象外（差分が大きくなりすぎるため）。
+- 同梱ライブラリを追加・更新したら `THIRD_PARTY_LICENSES.md` も更新する。
+- pdf.js の `getDocument` には必ず `isEvalSupported: false` を付ける（CVE-2024-4367 対策）。
 - JavaScript は基本 IIFE + `'use strict'`。既存ツールの書き方に合わせる。
 - 設定の永続化は `localStorage`。キーは `yos.<ツール>.<用途>.v<番号>` の形
   （例: `yos.qr.opts.v1` `yos.textcleaner.opts.v1` `yos.theme`）。
@@ -124,13 +138,21 @@ YOS_Tools/
 ## Git 運用
 
 - **コミット・プッシュはユーザーから明示的に指示があったときだけ**行う。
-- このリポジトリは個人プロジェクトのため、`main` に直接コミットする
-  （ブランチ・PR は作らない。履歴も1機能1コミットで直コミットしている）。
+- 作業は `main` から切ったブランチで行い、PR で `main` に入れる。`main` へ直接コミットしない。
+  ブランチ名は内容が分かる英小文字にする（例: `add-qr-logo`）。
+- `/save` で「検査 → ブランチ → コミット → push」までをまとめて行う
+  （手順は `.claude/skills/save/SKILL.md`）。PR の作成は毎回ユーザーに確認する。
+- 強制 push・`git reset --hard`・公開済みの履歴の書き換えはしない。
+- 整形だけの変更は、ほかの変更と分けて単独のコミットにする。
 - コミットメッセージは**日本語**。1行目は簡潔に、必要なら箇条書きで詳細を書く。
-- コミットメッセージ末尾に `Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>` を付ける。
+- コミットメッセージ末尾に `Co-Authored-By: <作業したモデル名> <noreply@anthropic.com>` を付ける
+  （例: `Claude Opus 5.6`）。
 
 ## 確認・検証
 
+- 初回だけ `npm ci` で開発用の Prettier を入れる。
+- `npm run check`（構文・リンク切れ・秘密情報）と `npm run format:check`（整形）を通す。
+  直すときは `npm run format`。Claude が編集したファイルには hook が自動で実行する。
 - 変更後は簡易サーバで表示を確認するのが望ましい：
   `python -m http.server 8000` → <http://localhost:8000/>
 - DOM に依存しないロジック（テキスト整形・色変換・テーマ切替など）は

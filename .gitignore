@@ -5,7 +5,17 @@ desktop.ini
 *.swp
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea/
 
 # logs
 *.log
+
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# 開発用の依存・個人設定
+node_modules/
+.claude/settings.local.json
