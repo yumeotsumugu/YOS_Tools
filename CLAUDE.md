@@ -8,7 +8,9 @@
 - **ブラウザだけで完結する静的Webツール集**。インストール・ビルド不要。
 - 入力データ（画像・PDF・テキストなど）は**外部へ送信しない**。すべて端末内で処理する。
 - 各ツールは `ツール名/index.html` の単体でも動作する。
-- 公開先は GitHub Pages（`https://<user>.github.io/YOS_Tools/`）。
+- 公開先は GitHub Pages（`https://<user>.github.io/YOS_Tools/`）。公開するのは `site/` の中身だけで、
+  `main` に入ると GitHub Actions（`.github/workflows/check.yml`）が検査し、成功したら公開する。
+- 以下、`assets/` や `ツール名/` などのパスは、特に断りがなければ `site/` からの相対で書く。
 
 ## やり取りのルール（重要）
 
@@ -25,28 +27,29 @@
 
 ```text
 YOS_Tools/
-├── index.html             トップページ（ツール一覧・作者プロフィール・利用規約）
-├── assets/
-│   ├── common.css         全ツール共通のデザインシステム
-│   ├── theme.js           全ツール共通のテーマ設定（システム/ライト/ダーク）
-│   ├── icon.png           共通ブランドアイコン（おとり様 @ai_romoti 作）
-│   └── icon-32.png        favicon 用
+├── site/                  公開するものはすべてここ（この中身がサイトのルートになる）
+│   ├── index.html             トップページ（ツール一覧・作者プロフィール・利用規約）
+│   ├── assets/
+│   │   ├── common.css         全ツール共通のデザインシステム
+│   │   ├── theme.js           全ツール共通のテーマ設定（システム/ライト/ダーク）
+│   │   ├── icon.png           共通ブランドアイコン（おとり様 @ai_romoti 作）
+│   │   └── icon-32.png        favicon 用
+│   ├── PDF_Craft/             PDF加工・画像↔PDF変換
+│   ├── ColorPaletteMaster/    カラーパレット作成
+│   ├── ImageMaker/            画像メーカー（TRPG・ココフォリア素材向け）
+│   ├── QR_Generator/          QRコード生成
+│   ├── QR_Scan/               QRコード読み取り
+│   ├── Barcode_Generator/     1次元バーコード生成
+│   ├── Barcode_Scan/          バーコード読み取り
+│   ├── Calc/                  関数電卓
+│   ├── Wareki/                和暦西暦 早見表・変換
+│   ├── TextCleaner/           テキスト整形
+│   └── ImageConverter/        画像形式変換・PDF↔画像変換
 ├── AGENTS.md              Claude Code 以外の AI 向けの入口（詳細は CLAUDE.md）
 ├── scripts/check.mjs      構文・リンク切れ・秘密情報の検査
 ├── package.json           開発用コマンドと Prettier（公開物では使わない）
 ├── .claude/               Claude Code の共有設定・hook・/save スキル
-├── .github/workflows/     push・PR 時の自動検査
-├── PDF_Craft/             PDF加工・画像↔PDF変換
-├── ColorPaletteMaster/    カラーパレット作成
-├── ImageMaker/            画像メーカー（TRPG・ココフォリア素材向け）
-├── QR_Generator/          QRコード生成
-├── QR_Scan/               QRコード読み取り
-├── Barcode_Generator/     1次元バーコード生成
-├── Barcode_Scan/          バーコード読み取り
-├── Calc/                  関数電卓
-├── Wareki/                和暦西暦 早見表・変換
-├── TextCleaner/           テキスト整形
-└── ImageConverter/        画像形式変換・PDF↔画像変換
+└── .github/workflows/     push・PR 時の自動検査と、main の公開
 ```
 
 ## 共通化のルール
@@ -103,13 +106,13 @@ YOS_Tools/
 
 ## 新しいツールを追加する手順
 
-1. `YOS_Tools/` 直下にツール用フォルダを作り、`index.html` を置く（単体で動くこと）。
+1. `site/` 直下にツール用フォルダを作り、`index.html` を置く（単体で動くこと）。
 2. `<head>` で `../assets/common.css` と `../assets/theme.js` を読み込む。
 3. ヘッダーに共通の `img.yt-mark`（`../assets/icon.png`）、
    `.yt-back`（`href="../index.html"`）、`<button data-yos-theme-toggle></button>` を置く。
 4. ダークモード対応・「端末内処理」明記・トークンでの配色を守る。
    利用規約・更新履歴へのリンク（`.yt-legal`）も置く。
-5. トップページ `index.html` の `tools` 配列に1件追加する
+5. トップページ `site/index.html` の `tools` 配列に1件追加する
    （`name` / `icon` / `status`（`'live'` or `'soon'`）/ `path` / `desc` / `tags`）。
 6. `README.md` の構成ツリーに1行追加する。
 
@@ -134,7 +137,7 @@ YOS_Tools/
 - 各ツールのページに個別の変更履歴 UI は持たせない。トップページ `index.html` の
   `#changelog`（`.terms` と同じ `<details>`）に同じ内容を要約して載せ、各ツールからは
   `href="../index.html#changelog"` でリンクするだけにする（`#terms` と同じ方式）。
-- 利用者に見える機能変更をしたら、`CHANGELOG.md` と `index.html#changelog` の
+- 利用者に見える機能変更をしたら、`CHANGELOG.md` と `site/index.html#changelog` の
   **両方**に日本語で追記する。日付はコミット日（絶対表記 `YYYY-MM-DD`）。
 
 ## Git 運用
@@ -156,7 +159,7 @@ YOS_Tools/
 - `npm run check`（構文・リンク切れ・秘密情報）と `npm run format:check`（整形）を通す。
   直すときは `npm run format`。Claude が編集したファイルには hook が自動で実行する。
 - 変更後は簡易サーバで表示を確認するのが望ましい：
-  `python -m http.server 8000` → <http://localhost:8000/>
+  `python -m http.server 8000 --directory site` → <http://localhost:8000/>
 - DOM に依存しないロジック（テキスト整形・色変換・テーマ切替など）は
   `node` で単体テストしてから渡す。
 - 変更したファイルだけがステージされているか `git status` で確認する。
