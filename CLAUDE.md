@@ -31,6 +31,7 @@ YOS_Tools/
 │   ├── theme.js           全ツール共通のテーマ設定（システム/ライト/ダーク）
 │   ├── icon.png           共通ブランドアイコン（おとり様 @ai_romoti 作）
 │   └── icon-32.png        favicon 用
+├── AGENTS.md              Claude Code 以外の AI 向けの入口（詳細は CLAUDE.md）
 ├── scripts/check.mjs      構文・リンク切れ・秘密情報の検査
 ├── package.json           開発用コマンドと Prettier（公開物では使わない）
 ├── .claude/               Claude Code の共有設定・hook・/save スキル
