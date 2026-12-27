@@ -5,7 +5,7 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const { generateId, degToRad } = IM;
 
@@ -14,7 +14,7 @@ window.IM = window.IM || {};
    */
   function createBaseObject(type, overrides = {}) {
     return {
-      id: generateId("object"),
+      id: generateId('object'),
       type,
       name: overrides.name || defaultNameFor(type, overrides.shapeKind),
       x: 0,
@@ -30,22 +30,22 @@ window.IM = window.IM || {};
   }
 
   function defaultNameFor(type, shapeKind) {
-    if (type === "shape" && shapeKind && SHAPE_KIND_DEFS[shapeKind]) {
+    if (type === 'shape' && shapeKind && SHAPE_KIND_DEFS[shapeKind]) {
       return SHAPE_KIND_DEFS[shapeKind].label;
     }
     const labels = {
-      image: "画像",
-      text: "テキスト",
-      rectangle: "四角形",
-      circle: "円",
-      table: "テーブル",
+      image: '画像',
+      text: 'テキスト',
+      rectangle: '四角形',
+      circle: '円',
+      table: 'テーブル',
     };
     return labels[type] || type;
   }
 
   /** 画像オブジェクトを生成する。imageElement は HTMLImageElement */
   function createImageObject({ x, y, width, height, imageElement, src }) {
-    return createBaseObject("image", {
+    return createBaseObject('image', {
       x,
       y,
       width,
@@ -69,25 +69,25 @@ window.IM = window.IM || {};
   }
 
   /** テキストオブジェクトを生成する */
-  function createTextObject({ x, y, text = "テキスト" }) {
-    return createBaseObject("text", {
+  function createTextObject({ x, y, text = 'テキスト' }) {
+    return createBaseObject('text', {
       x,
       y,
       width: 300,
       height: 60,
       text,
-      fontFamily: "sans-serif",
+      fontFamily: 'sans-serif',
       fontSize: 32,
       bold: false,
       italic: false,
-      color: "#1a1a1a",
-      align: "left",
-      verticalAlign: "top",
+      color: '#1a1a1a',
+      align: 'left',
+      verticalAlign: 'top',
       wrapText: true,
       outlineWidth: 0,
-      outlineColor: "#000000",
+      outlineColor: '#000000',
       shadowEnabled: false,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffsetX: 4,
       shadowOffsetY: 4,
       shadowBlur: 4,
@@ -96,37 +96,37 @@ window.IM = window.IM || {};
 
   /** 四角形オブジェクトを生成する */
   function createRectObject({ x, y }) {
-    return createBaseObject("rectangle", {
+    return createBaseObject('rectangle', {
       x,
       y,
       width: 200,
       height: 140,
-      fill: "#5b6bf5",
-      stroke: "#000000",
+      fill: '#5b6bf5',
+      stroke: '#000000',
       strokeWidth: 0,
       fillOpacity: 1,
       strokeOpacity: 1,
       cornerRadius: 0,
       gradientEnabled: false,
-      gradientColor2: "#ffffff",
+      gradientColor2: '#ffffff',
       gradientAngle: 90,
     });
   }
 
   /** 円(楕円)オブジェクトを生成する */
   function createCircleObject({ x, y }) {
-    return createBaseObject("circle", {
+    return createBaseObject('circle', {
       x,
       y,
       width: 160,
       height: 160,
-      fill: "#5b6bf5",
-      stroke: "#000000",
+      fill: '#5b6bf5',
+      stroke: '#000000',
       strokeWidth: 0,
       fillOpacity: 1,
       strokeOpacity: 1,
       gradientEnabled: false,
-      gradientColor2: "#ffffff",
+      gradientColor2: '#ffffff',
       gradientAngle: 90,
     });
   }
@@ -141,13 +141,13 @@ window.IM = window.IM || {};
       const textRow = [];
       const styleRow = [];
       for (let c = 0; c < cols; c++) {
-        textRow.push(r === 0 ? `見出し${c + 1}` : "");
+        textRow.push(r === 0 ? `見出し${c + 1}` : '');
         styleRow.push(createEmptyCellStyle());
       }
       cellTexts.push(textRow);
       cellStyles.push(styleRow);
     }
-    return createBaseObject("table", {
+    return createBaseObject('table', {
       x,
       y,
       width: 300,
@@ -158,15 +158,15 @@ window.IM = window.IM || {};
       cellStyles,
       headerRow: true,
       transparentBg: false,
-      cellAlign: "center",
-      fontFamily: "sans-serif",
+      cellAlign: 'center',
+      fontFamily: 'sans-serif',
       fontSize: 14,
-      borderColor: "#000000",
+      borderColor: '#000000',
       borderWidth: 1,
-      headerBgColor: "#5b6bf5",
-      headerTextColor: "#ffffff",
-      cellBgColor: "#ffffff",
-      cellTextColor: "#1a1a1a",
+      headerBgColor: '#5b6bf5',
+      headerTextColor: '#ffffff',
+      cellBgColor: '#ffffff',
+      cellTextColor: '#1a1a1a',
     });
   }
 
@@ -199,49 +199,61 @@ window.IM = window.IM || {};
    * label/icon はツールバーの図形選択メニューにそのまま使う。
    */
   const SHAPE_KIND_DEFS = {
-    arrow: { label: "矢印", icon: "➜", width: 180, height: 90, extra: { headSizeRatio: 0.4, stemWidthRatio: 0.5, cornerRadius: 0 } },
-    arrowElbow: { label: "折線矢印", icon: "↳", width: 160, height: 160, extra: { strokeWidth: 4 } },
-    arrowUturn: { label: "Uターン矢印", icon: "↩", width: 160, height: 140, extra: { strokeWidth: 4 } },
-    speechRect: { label: "吹き出し(四角)", icon: "▭", width: 200, height: 130, extra: { tailPos: 0.25, tailSize: 30 } },
+    arrow: {
+      label: '矢印',
+      icon: '➜',
+      width: 180,
+      height: 90,
+      extra: { headSizeRatio: 0.4, stemWidthRatio: 0.5, cornerRadius: 0 },
+    },
+    arrowElbow: { label: '折線矢印', icon: '↳', width: 160, height: 160, extra: { strokeWidth: 4 } },
+    arrowUturn: { label: 'Uターン矢印', icon: '↩', width: 160, height: 140, extra: { strokeWidth: 4 } },
+    speechRect: { label: '吹き出し(四角)', icon: '▭', width: 200, height: 130, extra: { tailPos: 0.25, tailSize: 30 } },
     speechRoundRect: {
-      label: "吹き出し(角丸)",
-      icon: "▢",
+      label: '吹き出し(角丸)',
+      icon: '▢',
       width: 200,
       height: 130,
       extra: { tailPos: 0.25, tailSize: 30, cornerRadius: 16 },
     },
-    speechOval: { label: "吹き出し(丸)", icon: "◯", width: 200, height: 130, extra: { tailPos: 0.25, tailSize: 30 } },
-    star: { label: "星", icon: "★", width: 150, height: 150, extra: { points: 5, innerRatio: 0.5, cornerRadius: 0 } },
-    polygon: { label: "正多角形", icon: "⬡", width: 150, height: 150, extra: { sides: 6, cornerRadius: 0 } },
-    line: { label: "線", icon: "―", width: 200, height: 4, extra: { strokeWidth: 4, dashed: false } },
+    speechOval: { label: '吹き出し(丸)', icon: '◯', width: 200, height: 130, extra: { tailPos: 0.25, tailSize: 30 } },
+    star: { label: '星', icon: '★', width: 150, height: 150, extra: { points: 5, innerRatio: 0.5, cornerRadius: 0 } },
+    polygon: { label: '正多角形', icon: '⬡', width: 150, height: 150, extra: { sides: 6, cornerRadius: 0 } },
+    line: { label: '線', icon: '―', width: 200, height: 4, extra: { strokeWidth: 4, dashed: false } },
     lineArrow: {
-      label: "線矢印",
-      icon: "→",
+      label: '線矢印',
+      icon: '→',
       width: 200,
       height: 4,
       extra: { strokeWidth: 4, dashed: false, arrowStart: false, arrowEnd: true },
     },
     sticky: {
-      label: "付箋",
-      icon: "▨",
+      label: '付箋',
+      icon: '▨',
       width: 160,
       height: 140,
-      extra: { foldCorner: "bottomRight", foldSize: 24, cornerRadius: 0 },
+      extra: { foldCorner: 'bottomRight', foldSize: 24, cornerRadius: 0 },
     },
-    triangleRight: { label: "直角三角形", icon: "◺", width: 140, height: 140, extra: { cornerRadius: 0 } },
-    trapezoid: { label: "台形", icon: "⏢", width: 180, height: 110, extra: { topWidthRatio: 0.6, cornerRadius: 0 } },
-    partialCircle: { label: "部分円", icon: "◔", width: 150, height: 150, extra: { startAngle: 0, endAngle: 270 } },
-    heart: { label: "ハート", icon: "♥", width: 150, height: 140, extra: {} },
-    cloud: { label: "雲形", icon: "☁", width: 190, height: 130, extra: {} },
-    cross: { label: "十字", icon: "✚", width: 140, height: 140, extra: { thicknessRatio: 0.35, cornerRadius: 0 } },
+    triangleRight: { label: '直角三角形', icon: '◺', width: 140, height: 140, extra: { cornerRadius: 0 } },
+    trapezoid: { label: '台形', icon: '⏢', width: 180, height: 110, extra: { topWidthRatio: 0.6, cornerRadius: 0 } },
+    partialCircle: { label: '部分円', icon: '◔', width: 150, height: 150, extra: { startAngle: 0, endAngle: 270 } },
+    heart: { label: 'ハート', icon: '♥', width: 150, height: 140, extra: {} },
+    cloud: { label: '雲形', icon: '☁', width: 190, height: 130, extra: {} },
+    cross: { label: '十字', icon: '✚', width: 140, height: 140, extra: { thicknessRatio: 0.35, cornerRadius: 0 } },
     // フリーハンドは「クリックして追加」ではなくペンツールで描いて生成するため、
     // SHAPE_KIND_LIST(図形選択メニュー)には含めない。定義自体はアイコン表示等のために残す。
-    freehand: { label: "フリーハンド", icon: "✏️", width: 100, height: 100, extra: { strokeWidth: 4, dashed: false, points: [] } },
+    freehand: {
+      label: 'フリーハンド',
+      icon: '✏️',
+      width: 100,
+      height: 100,
+      extra: { strokeWidth: 4, dashed: false, points: [] },
+    },
   };
 
   /** ツールバーの図形選択メニュー用に、定義順のリストを返す(フリーハンドは除く) */
   const SHAPE_KIND_LIST = Object.keys(SHAPE_KIND_DEFS)
-    .filter((kind) => kind !== "freehand")
+    .filter((kind) => kind !== 'freehand')
     .map((kind) => ({
       kind,
       label: SHAPE_KIND_DEFS[kind].label,
@@ -250,7 +262,7 @@ window.IM = window.IM || {};
 
   /** ペンツールで描いたフリーハンドの線をオブジェクト化する */
   function createFreehandObject({ x, y, width, height, points }) {
-    const obj = createShapeObject({ x, y, shapeKind: "freehand" });
+    const obj = createShapeObject({ x, y, shapeKind: 'freehand' });
     obj.x = x;
     obj.y = y;
     obj.width = width;
@@ -263,19 +275,19 @@ window.IM = window.IM || {};
   function createShapeObject({ x, y, shapeKind }) {
     const def = SHAPE_KIND_DEFS[shapeKind];
     if (!def) throw new Error(`未知の図形です: ${shapeKind}`);
-    return createBaseObject("shape", {
+    return createBaseObject('shape', {
       x,
       y,
       width: def.width,
       height: def.height,
       shapeKind,
-      fill: "#5b6bf5",
-      stroke: "#000000",
+      fill: '#5b6bf5',
+      stroke: '#000000',
       strokeWidth: 0,
       fillOpacity: 1,
       strokeOpacity: 1,
       gradientEnabled: false,
-      gradientColor2: "#ffffff",
+      gradientColor2: '#ffffff',
       gradientAngle: 90,
       flipX: false,
       flipY: false,
@@ -327,12 +339,7 @@ window.IM = window.IM || {};
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
 
-    return (
-      localX >= -obj.width / 2 &&
-      localX <= obj.width / 2 &&
-      localY >= -obj.height / 2 &&
-      localY <= obj.height / 2
-    );
+    return localX >= -obj.width / 2 && localX <= obj.width / 2 && localY >= -obj.height / 2 && localY <= obj.height / 2;
   }
 
   /** オブジェクトの中心座標 */

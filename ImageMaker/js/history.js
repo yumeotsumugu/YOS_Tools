@@ -7,7 +7,7 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const MAX_HISTORY = 80; // 履歴上限(設計書 18章: 50〜100程度)
 

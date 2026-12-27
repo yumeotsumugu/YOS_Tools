@@ -15,25 +15,25 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const { generateId } = IM;
 
   /** あらかじめ用意する定番フォント(先頭3つはOS標準フォント、以降はGoogle Fonts) */
   const BUILTIN_FONTS = [
-    { value: "sans-serif", label: "ゴシック体(標準)" },
-    { value: "serif", label: "明朝体(標準)" },
-    { value: "monospace", label: "等幅(標準)" },
-    { value: "'Noto Sans JP', sans-serif", label: "Noto Sans JP" },
-    { value: "'Noto Serif JP', serif", label: "Noto Serif JP" },
-    { value: "'M PLUS Rounded 1c', sans-serif", label: "M PLUS Rounded 1c" },
-    { value: "'Kosugi Maru', sans-serif", label: "Kosugi Maru" },
-    { value: "'Sawarabi Mincho', serif", label: "Sawarabi Mincho" },
-    { value: "'Yusei Magic', sans-serif", label: "Yusei Magic" },
-    { value: "'Shippori Mincho', serif", label: "Shippori Mincho" },
-    { value: "'Dela Gothic One', sans-serif", label: "Dela Gothic One" },
-    { value: "'RocknRoll One', sans-serif", label: "RocknRoll One" },
-    { value: "'Zen Kaku Gothic New', sans-serif", label: "Zen Kaku Gothic New" },
+    { value: 'sans-serif', label: 'ゴシック体(標準)' },
+    { value: 'serif', label: '明朝体(標準)' },
+    { value: 'monospace', label: '等幅(標準)' },
+    { value: "'Noto Sans JP', sans-serif", label: 'Noto Sans JP' },
+    { value: "'Noto Serif JP', serif", label: 'Noto Serif JP' },
+    { value: "'M PLUS Rounded 1c', sans-serif", label: 'M PLUS Rounded 1c' },
+    { value: "'Kosugi Maru', sans-serif", label: 'Kosugi Maru' },
+    { value: "'Sawarabi Mincho', serif", label: 'Sawarabi Mincho' },
+    { value: "'Yusei Magic', sans-serif", label: 'Yusei Magic' },
+    { value: "'Shippori Mincho', serif", label: 'Shippori Mincho' },
+    { value: "'Dela Gothic One', sans-serif", label: 'Dela Gothic One' },
+    { value: "'RocknRoll One', sans-serif", label: 'RocknRoll One' },
+    { value: "'Zen Kaku Gothic New', sans-serif", label: 'Zen Kaku Gothic New' },
   ];
 
   // このセッションで document.fonts に登録済みのFontFaceを id で引けるようにしておく(削除時に使用)
@@ -44,7 +44,7 @@ window.IM = window.IM || {};
   }
 
   function stripExtension(filename) {
-    return String(filename || "").replace(/\.[^./\\]+$/, "");
+    return String(filename || '').replace(/\.[^./\\]+$/, '');
   }
 
   /**
@@ -55,8 +55,8 @@ window.IM = window.IM || {};
    */
   async function addCustomFontFile(file) {
     const buffer = await file.arrayBuffer();
-    const id = generateId("font");
-    const displayName = stripExtension(file.name) || "カスタムフォント";
+    const id = generateId('font');
+    const displayName = stripExtension(file.name) || 'カスタムフォント';
 
     const fontFace = new FontFace(id, buffer);
     await fontFace.load();
@@ -65,7 +65,7 @@ window.IM = window.IM || {};
 
     const db = await getDb();
     await new Promise((resolve, reject) => {
-      const tx = db.transaction(IM.FONT_STORE_NAME, "readwrite");
+      const tx = db.transaction(IM.FONT_STORE_NAME, 'readwrite');
       // Blob/FileはブラウザによってIndexedDBでの互換性に差があるため、
       // 確実に構造化複製できるArrayBufferとして保存する。
       tx.objectStore(IM.FONT_STORE_NAME).put({
@@ -86,7 +86,7 @@ window.IM = window.IM || {};
   async function listCustomFonts() {
     const db = await getDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(IM.FONT_STORE_NAME, "readonly");
+      const tx = db.transaction(IM.FONT_STORE_NAME, 'readonly');
       const req = tx.objectStore(IM.FONT_STORE_NAME).getAll();
       req.onsuccess = () => {
         const records = req.result || [];
@@ -100,7 +100,7 @@ window.IM = window.IM || {};
   async function deleteCustomFont(id) {
     const db = await getDb();
     await new Promise((resolve, reject) => {
-      const tx = db.transaction(IM.FONT_STORE_NAME, "readwrite");
+      const tx = db.transaction(IM.FONT_STORE_NAME, 'readwrite');
       tx.objectStore(IM.FONT_STORE_NAME).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
@@ -122,7 +122,7 @@ window.IM = window.IM || {};
     try {
       const db = await getDb();
       records = await new Promise((resolve, reject) => {
-        const tx = db.transaction(IM.FONT_STORE_NAME, "readonly");
+        const tx = db.transaction(IM.FONT_STORE_NAME, 'readonly');
         const req = tx.objectStore(IM.FONT_STORE_NAME).getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);

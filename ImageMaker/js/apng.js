@@ -12,7 +12,7 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -79,12 +79,7 @@ window.IM = window.IM || {};
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     while (offset < bytes.length) {
       const length = view.getUint32(offset);
-      const type = String.fromCharCode(
-        bytes[offset + 4],
-        bytes[offset + 5],
-        bytes[offset + 6],
-        bytes[offset + 7]
-      );
+      const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
       const dataStart = offset + 8;
       const data = bytes.subarray(dataStart, dataStart + length);
       const chunkEnd = dataStart + length + 4; // +4 = CRC分
@@ -131,61 +126,45 @@ window.IM = window.IM || {};
    */
   async function encodeAPNG({ frameBlobs, delaysMs, loopCount = 0 }) {
     if (!frameBlobs || frameBlobs.length === 0) {
-      throw new Error("フレームが1枚もありません");
+      throw new Error('フレームが1枚もありません');
     }
 
-    const framesBytes = await Promise.all(
-      frameBlobs.map(async (blob) => new Uint8Array(await blob.arrayBuffer()))
-    );
+    const framesBytes = await Promise.all(frameBlobs.map(async (blob) => new Uint8Array(await blob.arrayBuffer())));
 
     const firstChunks = parsePngChunks(framesBytes[0]);
-    const ihdrChunk = firstChunks.find((c) => c.type === "IHDR");
-    const iendChunk = firstChunks.find((c) => c.type === "IEND");
+    const ihdrChunk = firstChunks.find((c) => c.type === 'IHDR');
+    const iendChunk = firstChunks.find((c) => c.type === 'IEND');
     if (!ihdrChunk || !iendChunk) {
-      throw new Error("PNGの解析に失敗しました(IHDR/IENDが見つかりません)");
+      throw new Error('PNGの解析に失敗しました(IHDR/IENDが見つかりません)');
     }
-    const ihdrView = new DataView(
-      ihdrChunk.data.buffer,
-      ihdrChunk.data.byteOffset,
-      ihdrChunk.data.byteLength
-    );
+    const ihdrView = new DataView(ihdrChunk.data.buffer, ihdrChunk.data.byteOffset, ihdrChunk.data.byteLength);
     const width = ihdrView.getUint32(0);
     const height = ihdrView.getUint32(4);
 
     const parts = [new Uint8Array(PNG_SIGNATURE), ihdrChunk.raw];
 
-    parts.push(buildChunk("acTL", buildActlData({ numFrames: framesBytes.length, numPlays: loopCount })));
+    parts.push(buildChunk('acTL', buildActlData({ numFrames: framesBytes.length, numPlays: loopCount })));
 
     let seq = 0;
 
     // フレーム0: デフォルト画像を兼ねるため、fcTLの直後に元のIDATチャンクをそのまま置く
-    parts.push(
-      buildChunk(
-        "fcTL",
-        buildFcTLData({ sequenceNumber: seq, width, height, delayMs: delaysMs[0] })
-      )
-    );
+    parts.push(buildChunk('fcTL', buildFcTLData({ sequenceNumber: seq, width, height, delayMs: delaysMs[0] })));
     seq += 1;
     for (const c of firstChunks) {
-      if (c.type === "IDAT") parts.push(c.raw);
+      if (c.type === 'IDAT') parts.push(c.raw);
     }
 
     // フレーム1以降: fcTL + fdAT(元IDATのデータをシーケンス番号付きで包み直す)
     for (let i = 1; i < framesBytes.length; i++) {
       const chunks = parsePngChunks(framesBytes[i]);
-      const idatChunks = chunks.filter((c) => c.type === "IDAT");
+      const idatChunks = chunks.filter((c) => c.type === 'IDAT');
 
-      parts.push(
-        buildChunk(
-          "fcTL",
-          buildFcTLData({ sequenceNumber: seq, width, height, delayMs: delaysMs[i] })
-        )
-      );
+      parts.push(buildChunk('fcTL', buildFcTLData({ sequenceNumber: seq, width, height, delayMs: delaysMs[i] })));
       seq += 1;
 
       for (const idat of idatChunks) {
         const fdatData = concatBytes([u32be(seq), idat.data]);
-        parts.push(buildChunk("fdAT", fdatData));
+        parts.push(buildChunk('fdAT', fdatData));
         seq += 1;
       }
     }
@@ -193,7 +172,7 @@ window.IM = window.IM || {};
     parts.push(iendChunk.raw);
 
     const finalBytes = concatBytes(parts);
-    return new Blob([finalBytes], { type: "image/png" });
+    return new Blob([finalBytes], { type: 'image/png' });
   }
 
   // ---------------------------------------------------------------
@@ -214,21 +193,21 @@ window.IM = window.IM || {};
     const t = (tRaw * cycles) % 1; // 周期内の進行度(0〜1)
 
     switch (preset) {
-      case "blink":
+      case 'blink':
         return { opacity: t < 0.5 ? 1 : Math.max(0, 1 - s) };
-      case "fade":
+      case 'fade':
         return { opacity: 1 - s * (0.5 - 0.5 * Math.cos(2 * Math.PI * t)) };
-      case "flicker":
+      case 'flicker':
         return { opacity: 1 - s * Math.abs(Math.sin(t * 2 * Math.PI * 6)) };
-      case "moveVertical":
+      case 'moveVertical':
         return { dyRatio: Math.sin(2 * Math.PI * t) * s * 0.3 };
-      case "moveHorizontal":
+      case 'moveHorizontal':
         return { dxRatio: Math.sin(2 * Math.PI * t) * s * 0.3 };
-      case "scale":
+      case 'scale':
         return { scale: 1 + s * 0.3 * Math.sin(2 * Math.PI * t) };
-      case "rotate":
+      case 'rotate':
         return { rotationDeg: 360 * cycles * tRaw };
-      case "shake":
+      case 'shake':
         return {
           dxPx: Math.sin(tRaw * cycles * 2 * Math.PI * 8) * s * 10,
           dyPx: Math.cos(tRaw * cycles * 2 * Math.PI * 11) * s * 6,
@@ -239,14 +218,14 @@ window.IM = window.IM || {};
   }
 
   const ANIMATION_PRESETS = [
-    { value: "blink", label: "点滅" },
-    { value: "fade", label: "フェード" },
-    { value: "flicker", label: "明滅" },
-    { value: "moveVertical", label: "上下移動" },
-    { value: "moveHorizontal", label: "左右移動" },
-    { value: "scale", label: "拡大縮小" },
-    { value: "rotate", label: "回転" },
-    { value: "shake", label: "揺れ" },
+    { value: 'blink', label: '点滅' },
+    { value: 'fade', label: 'フェード' },
+    { value: 'flicker', label: '明滅' },
+    { value: 'moveVertical', label: '上下移動' },
+    { value: 'moveHorizontal', label: '左右移動' },
+    { value: 'scale', label: '拡大縮小' },
+    { value: 'rotate', label: '回転' },
+    { value: 'shake', label: '揺れ' },
   ];
 
   Object.assign(IM, {

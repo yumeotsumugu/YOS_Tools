@@ -10,15 +10,15 @@
 window.IM = window.IM || {};
 
 (function (IM) {
-  "use strict";
+  'use strict';
 
   const { downloadBlob } = IM;
 
-  const DB_NAME = "ImageMakerDB";
+  const DB_NAME = 'ImageMakerDB';
   const DB_VERSION = 2; // v2: カスタムフォント用ストアを追加
-  const STORE_NAME = "projects";
-  const FONT_STORE_NAME = "customFonts";
-  const PROJECT_FORMAT_VERSION = "1.0";
+  const STORE_NAME = 'projects';
+  const FONT_STORE_NAME = 'customFonts';
+  const PROJECT_FORMAT_VERSION = '1.0';
 
   // ---------------------------------------------------------------
   // シリアライズ / デシリアライズ
@@ -28,7 +28,7 @@ window.IM = window.IM || {};
   function serializeProject(canvasManager, name) {
     return {
       version: PROJECT_FORMAT_VERSION,
-      name: name || "無題のプロジェクト",
+      name: name || '無題のプロジェクト',
       savedAt: new Date().toISOString(),
       canvas: {
         width: canvasManager.width,
@@ -56,11 +56,11 @@ window.IM = window.IM || {};
    */
   async function deserializeProject(data) {
     if (!data || !data.canvas || !Array.isArray(data.objects)) {
-      throw new Error("プロジェクトファイルの形式が正しくありません");
+      throw new Error('プロジェクトファイルの形式が正しくありません');
     }
     const objects = await Promise.all(data.objects.map(deserializeObject));
     return {
-      name: data.name || "無題のプロジェクト",
+      name: data.name || '無題のプロジェクト',
       canvas: data.canvas,
       objects,
       settings: data.settings || {},
@@ -70,7 +70,7 @@ window.IM = window.IM || {};
   /** オブジェクト1件を復元する(画像objのimageElementと、結合レイヤーのsourceObjectsを再帰的に復元) */
   async function deserializeObject(obj) {
     const result = { ...obj };
-    if (obj.type === "image" && obj.src) {
+    if (obj.type === 'image' && obj.src) {
       result.imageElement = await loadImageFromSrc(obj.src);
     }
     if (obj.sourceObjects && obj.sourceObjects.length > 0) {
@@ -83,7 +83,7 @@ window.IM = window.IM || {};
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("画像の復元に失敗しました"));
+      img.onerror = () => reject(new Error('画像の復元に失敗しました'));
       img.src = src;
     });
   }
@@ -96,7 +96,7 @@ window.IM = window.IM || {};
   function downloadProjectJson(canvasManager, name, filename) {
     const data = serializeProject(canvasManager, name);
     const json = JSON.stringify(data, null, 2);
-    const blob = new Blob([json], { type: "application/json" });
+    const blob = new Blob([json], { type: 'application/json' });
     downloadBlob(blob, filename);
   }
 
@@ -110,10 +110,10 @@ window.IM = window.IM || {};
           const project = await deserializeProject(data);
           resolve(project);
         } catch (err) {
-          reject(err instanceof Error ? err : new Error("プロジェクトファイルの読み込みに失敗しました"));
+          reject(err instanceof Error ? err : new Error('プロジェクトファイルの読み込みに失敗しました'));
         }
       };
-      reader.onerror = () => reject(new Error("ファイルの読み込みに失敗しました"));
+      reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
       reader.readAsText(file);
     });
   }
@@ -128,22 +128,22 @@ window.IM = window.IM || {};
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) {
-        reject(new Error("このブラウザはIndexedDBに対応していません"));
+        reject(new Error('このブラウザはIndexedDBに対応していません'));
         return;
       }
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
-          store.createIndex("updatedAt", "updatedAt");
+          const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          store.createIndex('updatedAt', 'updatedAt');
         }
         if (!db.objectStoreNames.contains(FONT_STORE_NAME)) {
-          db.createObjectStore(FONT_STORE_NAME, { keyPath: "id" });
+          db.createObjectStore(FONT_STORE_NAME, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("IndexedDBを開けませんでした"));
+      req.onerror = () => reject(req.error || new Error('IndexedDBを開けませんでした'));
     });
     return dbPromise;
   }
@@ -152,7 +152,7 @@ window.IM = window.IM || {};
   async function saveProjectRecord(id, projectData) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
+      const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).put({
         id,
         name: projectData.name,
@@ -168,10 +168,10 @@ window.IM = window.IM || {};
   async function listRecentProjects(limit = 8) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const index = tx.objectStore(STORE_NAME).index("updatedAt");
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const index = tx.objectStore(STORE_NAME).index('updatedAt');
       const results = [];
-      const req = index.openCursor(null, "prev");
+      const req = index.openCursor(null, 'prev');
       req.onsuccess = (e) => {
         const cursor = e.target.result;
         if (cursor && results.length < limit) {
@@ -189,7 +189,7 @@ window.IM = window.IM || {};
   async function loadProjectRecord(id) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
+      const tx = db.transaction(STORE_NAME, 'readonly');
       const req = tx.objectStore(STORE_NAME).get(id);
       req.onsuccess = () => resolve(req.result ? req.result.data : null);
       req.onerror = () => reject(req.error);
@@ -199,7 +199,7 @@ window.IM = window.IM || {};
   async function deleteProjectRecord(id) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
+      const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
